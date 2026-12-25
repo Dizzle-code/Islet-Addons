@@ -1,0 +1,41 @@
+{
+ "addons": [
+  {
+   "id": "github-actions",
+   "api": 1,
+   "name": "GitHub Actions",
+   "summary": "Follows the latest workflow run of a public repository.",
+   "author": "Dizzle-code",
+   "version": 1,
+   "icon": "hammer.fill",
+   "refreshMinutes": 3,
+   "hosts": [
+    "api.github.com"
+   ],
+   "settings": [
+    {
+     "key": "repository",
+     "title": "Repository (owner/name)",
+     "type": "text",
+     "default": "Dizzle-code/Islet-Addons"
+    }
+   ],
+   "script": "async function refresh(islet) {\n  const repository = islet.settings.repository.trim();\n  if (!/^[\\w.-]+\\/[\\w.-]+$/.test(repository)) return { status: \"Enter a repository\" };\n\n  const answer = await islet.fetchJSON(`https://api.github.com/repos/${repository}/actions/runs?per_page=12`);\n  const runs = answer.workflow_runs;\n  if (runs.length === 0) return { title: repository, status: \"No runs yet\" };\n\n  const latest = runs[0];\n  const isRunning = latest.status !== \"completed\";\n  const hasFailed = [\"failure\", \"timed_out\", \"startup_failure\"].includes(latest.conclusion);\n  const finished = runs.filter(run => run.status === \"completed\");\n  const passed = finished.filter(run => run.conclusion === \"success\").length;\n\n  return {\n    title: repository.split(\"/\")[1],\n    status: `${latest.name} #${latest.run_number} ${isRunning ? \"running\" : latest.conclusion}`,\n    live: isRunning,\n    level: isRunning ? \"normal\" : hasFailed ? \"error\" : latest.conclusion === \"success\" ? \"done\" : \"normal\",\n    progress: finished.length ? passed / finished.length : undefined,\n    value: finished.length ? `${passed}/${finished.length}` : undefined,\n    rows: runs.slice(0, 5).map(run => ({\n      label: run.name,\n      value: run.status === \"completed\" ? run.conclusion : \"running\",\n      alert: run.conclusion === \"failure\",\n    })),\n  };\n}\n"
+  },
+  {
+   "id": "next-launch",
+   "api": 1,
+   "name": "Next Launch",
+   "summary": "Counts down to the next rocket launch. Data by The Space Devs.",
+   "author": "Dizzle-code",
+   "version": 1,
+   "icon": "airplane.departure",
+   "refreshMinutes": 15,
+   "hosts": [
+    "ll.thespacedevs.com"
+   ],
+   "settings": [],
+   "script": "function until(date) {\n  const minutes = Math.max(0, Math.round((new Date(date) - Date.now()) / 60000));\n  if (minutes < 60) return `${minutes}m`;\n  if (minutes < 48 * 60) return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;\n  return `${Math.floor(minutes / 1440)} days`;\n}\n\nasync function refresh(islet) {\n  const answer = await islet.fetchJSON(\"https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=4&mode=list&hide_recent_previous=true\");\n  const launches = answer.results.filter(launch => new Date(launch.net) > Date.now());\n  if (launches.length === 0) return { status: \"Nothing planned\" };\n\n  // Names look like \"Falcon 9 Block 5 | Starlink Group 1-2\".\n  const [rocket, mission] = launches[0].name.split(\" | \");\n  return {\n    title: mission || rocket,\n    status: rocket,\n    value: until(launches[0].net),\n    live: new Date(launches[0].net) - Date.now() < 60 * 60000,\n    rows: launches.map(launch => ({ label: launch.name.split(\" | \").pop(), value: until(launch.net) })),\n  };\n}\n"
+  }
+ ]
+}
