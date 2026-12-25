@@ -1,0 +1,11 @@
+{
+  "api": 1,
+  "name": "Next Launch",
+  "summary": "Counts down to the next rocket launch. Data by The Space Devs.",
+  "author": "Dizzle-code",
+  "version": 1,
+  "icon": "airplane.departure",
+  "refreshMinutes": 15,
+  "hosts": ["ll.thespacedevs.com"],
+  "settings": []
+}

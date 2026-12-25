@@ -1,0 +1,13 @@
+{
+  "api": 1,
+  "name": "GitHub Actions",
+  "summary": "Follows the latest workflow run of a public repository.",
+  "author": "Dizzle-code",
+  "version": 1,
+  "icon": "hammer.fill",
+  "refreshMinutes": 3,
+  "hosts": ["api.github.com"],
+  "settings": [
+    { "key": "repository", "title": "Repository (owner/name)", "type": "text", "default": "Dizzle-code/Islet-Addons" }
+  ]
+}

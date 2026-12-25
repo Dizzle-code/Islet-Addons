@@ -1,0 +1,24 @@
+# After a merge: puts all add-ons together in index.json, which Islet reads.
+name: Publish
+on:
+  push:
+    branches: [main]
+    paths: ["addons/**", "tools/**"]
+permissions:
+  contents: write
+concurrency: publish
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 tools/check.py --write
+      - run: |
+          git add index.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update index.json"
+          git push
